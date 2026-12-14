@@ -22,11 +22,13 @@ class Database
         $this->conn->set_charset("utf8mb4");
     }
 
+    // Menjalankan query
     public function query($sql)
     {
         return $this->conn->query($sql);
     }
 
+    // Mengambil semua data pengguna
     public function getAllUsers()
     {
         $result = $this->conn->query(
@@ -36,6 +38,7 @@ class Database
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 
+    // Menambahkan pengguna
     public function insertUser($nama, $email)
     {
         $stmt = $this->conn->prepare(
@@ -46,6 +49,7 @@ class Database
         return $stmt->execute();
     }
 
+    // Menghapus pengguna
     public function deleteUser($id)
     {
         $stmt = $this->conn->prepare(
@@ -92,6 +96,50 @@ class Database
         return $stmt->execute();
     }
 
+    // Mengambil semua data artikel
+    public function getAllArticles()
+    {
+        $result = $this->conn->query(
+            "SELECT id, judul, isi FROM artikel ORDER BY id DESC"
+        );
+
+        return $result->fetch_all(MYSQLI_ASSOC);
+    }
+
+    // Menambahkan artikel baru
+    public function insertArticle($judul, $isi)
+    {
+        $stmt = $this->conn->prepare(
+            "INSERT INTO artikel (judul, isi) VALUES (?, ?)"
+        );
+
+        $stmt->bind_param("ss", $judul, $isi);
+        return $stmt->execute();
+    }
+
+    // Mengubah artikel
+    public function updateArticle($id, $judul, $isi)
+    {
+        $stmt = $this->conn->prepare(
+            "UPDATE artikel SET judul = ?, isi = ? WHERE id = ?"
+        );
+
+        $stmt->bind_param("ssi", $judul, $isi, $id);
+        return $stmt->execute();
+    }
+
+    // Menghapus artikel
+    public function deleteArticle($id)
+    {
+        $stmt = $this->conn->prepare(
+            "DELETE FROM artikel WHERE id = ?"
+        );
+
+        $stmt->bind_param("i", $id);
+        return $stmt->execute();
+    }
+
+    // Menutup koneksi database
     public function close()
     {
         $this->conn->close();
